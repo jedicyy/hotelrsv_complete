@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BookInn Admin - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+      body {
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(24, 132, 126, 0.25),
+            transparent 25%
+          ),
+          linear-gradient(180deg, #02343f 0%, #031e25 100%);
+        color: #e6f7f5;
+        font-family: "Inter", sans-serif;
+      }
+      .sidebar {
+        background-color: #042f35;
+        box-shadow: 4px 0 30px rgba(0, 0, 0, 0.3);
+      }
+      .nav-link {
+        color: #c8f0ed;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        background-color: rgba(30, 165, 157, 0.18);
+        color: #ffffff;
+      }
+      .card {
+        background: rgba(7, 42, 48, 0.92);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 35px rgba(0, 0, 0, 0.18);
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.24);
+      }
+      .btn-secondary,
+      button {
+        transition: all 0.2s ease;
+      }
+      .btn-secondary:hover,
+      button:hover {
+        transform: translateY(-1px);
+      }
+      .btn-secondary {
+        background: rgba(9, 68, 74, 0.9);
+        color: #c8f0ed;
+        border-color: rgba(56, 189, 169, 0.25);
+      }
+      .modal-label {
+        color: #334155 !important;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+      .modal-input {
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        width: 100%;
+        border-radius: 0.375rem;
+        padding: 0.5rem;
+        outline: none;
+        background-color: #ffffff;
+      }
+      .modal-input:focus {
+        border-color: #14b8a6 !important;
+        outline: none;
+        box-shadow: 0 0 0 2px #14b8a6;
+      }
+      .label-chip {
+        font-size: 0.75rem;
+        color: #9ca3af;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar w-64 text-gray-400 p-6 flex flex-col shrink-0">
+      <div class="mb-10">
+        <h1 class="text-white text-2xl font-bold">BookInn</h1>
+        <p class="text-xs uppercase tracking-widest text-teal-400">
+          admin portal
+        </p>
+      </div>
+
+      <nav class="flex-1 space-y-2">
+        <p class="text-[10px] uppercase font-bold text-gray-500 mb-4">
+          Overview
+        </p>
+        <a
+          href="{% url 'admin_dashboard' %}"
+          class="nav-link flex items-center bg-gray-800 p-2 rounded">
+          <span class="mr-3">⊞</span> Dashboard
+        </a>
+        <p class="text-[10px] uppercase font-bold text-gray-500 mt-6 mb-4">
+          Management
+        </p>
+        <a
+          href="{% url 'manage_reservations_page' %}"
+          class="nav-link flex items-center hover:text-white p-2 rounded transition">
+          <span class="mr-3">📅</span> Reservations
+        </a>
+        <a
+          href="{% url 'manage_rooms_page' %}"
+          class="nav-link flex items-center hover:text-white p-2 rounded transition">
+          <span class="mr-3">🏨</span> Room Listings
+        </a>
+        <a
+          href="{% url 'manage_guests_page' %}"
+          class="nav-link flex items-center hover:text-white p-2 rounded transition">
+          <span class="mr-3">👤</span> Guest Records
+        </a>
+      </nav>
+
+      <div
+        class="mt-auto pt-6 border-t border-gray-800 flex items-center justify-between">
+        <div class="flex items-center">
+          <div
+            class="w-8 h-8 bg-green-800 rounded-full flex items-center justify-center text-white text-xs mr-3">
+            {{ request.user.username|slice:":2"|upper }}
+          </div>
+          <div>
+            <p class="text-sm text-white">{{ request.user.username }}</p>
+            <p class="text-[10px]">administrator</p>
+          </div>
+        </div>
+        <a
+          href="{% url 'logout' %}"
+          class="text-gray-500 hover:text-red-500 transition"
+          title="Logout">
+          <i class="fas fa-sign-out-alt"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-8">
+      {% if messages %} {% for message in messages %}
+      <div
+        class="mb-4 p-3 rounded {% if message.tags == 'success' %}bg-green-100 text-green-700{% else %}bg-orange-100 text-orange-700{% endif %} text-sm">
+        {{ message }}
+      </div>
+      {% endfor %} {% endif %}
+
+      <header class="flex justify-between items-center mb-8">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Dashboard</h2>
+          <p class="text-sm text-teal-200">
+            {{ current_date|date:"l, F d, Y" }}
+          </p>
+        </div>
+        <div class="flex gap-3">
+          <button
+            onclick="toggleModal('addRoomModal')"
+            class="px-6 py-2 border rounded-md btn-secondary text-sm font-medium hover:bg-teal-500/15 transition shadow-sm hover:shadow-lg">
+            + Add Room
+          </button>
+        </div>
+      </header>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-4 gap-6 mb-8">
+        <div class="card p-6">
+          <p class="text-xs text-gray-400 uppercase font-bold">Total Rooms</p>
+          <h3 class="text-3xl font-bold mt-1">{{ total_rooms }}</h3>
+        </div>
+        <div class="card p-6 border-l-4 border-l-red-500">
+          <p class="text-xs text-gray-400 uppercase font-bold">
+            Rooms Occupied
+          </p>
+          <h3 class="text-3xl font-bold mt-1">{{ occupied_count }}</h3>
+        </div>
+        <div class="card p-6">
+          <p class="text-xs text-gray-400 uppercase font-bold">
+            Active Reservations
+          </p>
+          <h3 class="text-3xl font-bold mt-1">
+            {{ active_reservations_count }}
+          </h3>
+        </div>
+        <div class="card p-6">
+          <p class="text-xs text-gray-400 uppercase font-bold">
+            Pending Payments
+          </p>
+          <h3 class="text-3xl font-bold mt-1">{{ pending_payments_count }}</h3>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="card p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h4 class="font-bold text-white text-lg">Extend Booking</h4>
+              <p class="text-sm text-teal-200">
+                Select a confirmed booking and choose a new checkout date.
+              </p>
+            </div>
+            <span class="text-2xl">🔁</span>
+          </div>
+
+          <form
+            method="POST"
+            action="{% url 'extend_booking' %}"
+            class="space-y-4">
+            {% csrf_token %}
+            <div>
+              <label class="modal-label">Confirmed Booking</label>
+              <select
+                id="extendReservationSelect"
+                name="reservation_id"
+                onchange="updateExtendBookingDetails()"
+                class="modal-input"
+                required>
+                <option value="">Select booking</option>
+                {% for res in confirmed_reservations %}
+                <option
+                  value="{{ res.id }}"
+                  data-checkout="{{ res.check_out }}">
+                  {{ res.booking_id }} · {{ res.guest_name }} · {{ res.room.name
+                  }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div>
+              <label class="modal-label">Current Checkout</label>
+              <div
+                id="currentCheckOut"
+                class="modal-input bg-slate-100 text-gray-700">
+                Select a booking first
+              </div>
+            </div>
+
+            <div>
+              <label class="modal-label">New Checkout Date</label>
+              <input
+                type="date"
+                name="new_check_out"
+                id="newCheckOutDate"
+                class="modal-input"
+                required />
+            </div>
+
+            <div>
+              <label class="modal-label">Payment Method</label>
+              <select name="payment_method" class="modal-input">
+                <option value="Cash on Arrival">Cash on Arrival</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold hover:bg-teal-600 transition shadow-lg">
+              Extend Booking
+            </button>
+          </form>
+        </div>
+
+        <div class="card p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h4 class="font-bold text-white text-lg">Walk-in Booking</h4>
+              <p class="text-sm text-teal-200">
+                Create a cash walk-in reservation with room type, guest, and
+                dates.
+              </p>
+            </div>
+            <span class="text-2xl">🏨</span>
+          </div>
+
+          <form
+            method="POST"
+            action="{% url 'walk_in_booking' %}"
+            class="space-y-4">
+            {% csrf_token %}
+            <div>
+              <label class="modal-label">Guest Name</label>
+              <input
+                type="text"
+                name="guest_name"
+                class="modal-input"
+                placeholder="Full name"
+                required />
+            </div>
+
+            <div>
+              <label class="modal-label">Contact Number</label>
+              <input
+                type="text"
+                name="contact"
+                class="modal-input"
+                placeholder="09XXXXXXXXX"
+                required />
+            </div>
+
+            <div>
+              <label class="modal-label">Room Type</label>
+              <select name="room_type" class="modal-input" required>
+                <option value="">Choose room type</option>
+                {% for room_type in room_types %}
+                <option value="{{ room_type }}">{{ room_type }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="modal-label">Check-In</label>
+                <input
+                  type="date"
+                  name="check_in"
+                  class="modal-input"
+                  required />
+              </div>
+              <div>
+                <label class="modal-label">Check-Out</label>
+                <input
+                  type="date"
+                  name="check_out"
+                  class="modal-input"
+                  required />
+              </div>
+            </div>
+
+            <div>
+              <label class="modal-label">Payment Method</label>
+              <select name="payment_method" class="modal-input">
+                <option value="Cash on Arrival">Cash on Arrival</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-emerald-600 text-white py-3 rounded-xl font-semibold hover:bg-emerald-500 transition shadow-lg">
+              Create Walk-In
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Room Listings -->
+      <section class="card overflow-hidden mb-8 p-6">
+        <h4 class="font-bold text-white mb-6">Room Listings</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {% for room in rooms %}
+          <div
+            class="bg-teal-900/20 border border-white/10 rounded-lg p-4 hover:-translate-y-1 hover:shadow-2xl transition duration-200">
+            <h5 class="font-bold text-white">{{ room.name }}</h5>
+            <p class="text-sm text-teal-200">
+              {{ room.room_type }} • {{ room.status }}
+            </p>
+            <p class="text-lg font-bold text-white">₱{{ room.price }}</p>
+          </div>
+          {% empty %}
+          <p class="text-gray-500 italic">No rooms available.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+
+    <!-- ADD ROOM MODAL -->
+    <div
+      id="addRoomModal"
+      class="fixed inset-0 bg-black/75 hidden items-center justify-center z-50 p-4">
+      <div
+        class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+        <div class="p-5 border-b flex justify-between items-center bg-gray-50">
+          <h3 class="font-bold text-gray-900 text-lg">Add New Room</h3>
+          <button
+            onclick="toggleModal('addRoomModal')"
+            class="text-gray-400 hover:text-red-500 text-2xl transition">
+            &times;
+          </button>
+        </div>
+
+        <form
+          method="POST"
+          action="/admin/myapp/room/add/"
+          enctype="multipart/form-data"
+          class="p-6 space-y-4">
+          {% csrf_token %}
+
+          <div>
+            <label class="modal-label">Room Name/Number</label>
+            <input
+              type="text"
+              name="name"
+              required
+              class="modal-input"
+              placeholder="e.g. Room 101" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="modal-label">Room Type</label>
+              <select name="room_type" class="modal-input">
+                <option value="Standard">Standard</option>
+                <option value="Deluxe">Deluxe</option>
+                <option value="Suite">Suite</option>
+              </select>
+            </div>
+            <div>
+              <label class="modal-label">Status</label>
+              <select name="status" class="modal-input">
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="modal-label">Price per Night</label>
+            <input
+              type="number"
+              name="price"
+              required
+              class="modal-input"
+              placeholder="₱" />
+          </div>
+
+          <div>
+            <label class="modal-label">Room Features</label>
+            <textarea
+              name="features"
+              rows="2"
+              class="modal-input"
+              placeholder="e.g. Wi-Fi, Aircon, King Bed"></textarea>
+          </div>
+
+          <div>
+            <label class="modal-label">Room Photo</label>
+            <div
+              class="mt-1 flex justify-center px-4 py-4 border-2 border-gray-300 border-dashed rounded-lg hover:border-teal-500 transition cursor-pointer relative bg-gray-50">
+              <div class="space-y-1 text-center">
+                <i class="fas fa-image text-teal-600 text-xl"></i>
+                <div class="text-xs text-gray-600">
+                  <span class="font-medium text-teal-700">Click to upload</span>
+                  room image
+                </div>
+                <input
+                  type="file"
+                  name="room_image"
+                  accept="image/*"
+                  class="absolute inset-0 opacity-0 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 flex gap-3">
+            <button
+              type="submit"
+              class="flex-1 bg-teal-800 text-white py-2.5 rounded-lg font-bold hover:bg-teal-900 shadow-md transition">
+              Save Room
+            </button>
+            <button
+              type="button"
+              onclick="toggleModal('addRoomModal')"
+              class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-bold hover:bg-gray-200 transition">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function toggleModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.toggle("hidden");
+        modal.classList.toggle("flex");
+      }
+
+      function updateExtendBookingDetails() {
+        const select = document.getElementById("extendReservationSelect");
+        const currentCheckout = document.getElementById("currentCheckOut");
+        const checkoutDate = select.selectedOptions[0]?.dataset?.checkout || "";
+        currentCheckout.textContent = checkoutDate || "Select a booking first";
+      }
+
+      window.onclick = function (event) {
+        if (event.target.id === "addRoomModal") {
+          toggleModal("addRoomModal");
+        }
+      };
+    </script>
+  </body>
+</html>

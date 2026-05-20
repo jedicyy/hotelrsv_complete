@@ -1,0 +1,265 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+<!-- 1. AOS CSS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+<style>
+  /* REMOVE NAVBAR: Only for this page */
+  nav,
+  .navbar {
+    display: none !important;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: #0f1f24;
+    color: #ffffff;
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  .page-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:
+      linear-gradient(rgba(15, 31, 36, 0.8), rgba(15, 31, 36, 0.8)),
+      url('{% static "images/bookinn_bg.jpg" %}');
+    background-size: cover;
+    background-position: center;
+    z-index: -2;
+  }
+
+  section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 80px 0;
+  }
+
+  /* TEXT & COLORS */
+  .text-teal {
+    color: #14b8a6 !important;
+  }
+
+  /* UNIFIED CARD STYLING */
+  .info-card {
+    background: rgba(15, 31, 36, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    border-radius: 20px;
+    padding: 40px;
+    height: 100%;
+    transition:
+      transform 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .info-card:hover {
+    transform: translateY(-5px);
+    border-color: #14b8a6;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  /* BUTTONS */
+  .btn-landing {
+    padding: 14px 35px;
+    font-weight: 700;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    min-width: 160px;
+  }
+
+  .btn-teal {
+    background-color: #14b8a6;
+    color: #0f1f24;
+    border: none;
+  }
+
+  .btn-teal:hover {
+    background-color: #0d9488;
+    color: #ffffff;
+    transform: translateY(-3px);
+  }
+
+  .btn-outline-custom {
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    background: transparent;
+  }
+
+  .btn-outline-custom:hover {
+    background: white;
+    color: #0f1f24;
+    transform: translateY(-3px);
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    background: rgba(20, 184, 166, 0.1);
+    color: white;
+    border-radius: 10px;
+    margin-right: 12px;
+    font-size: 1.3rem;
+    transition: 0.3s;
+  }
+
+  .social-link:hover {
+    background: #14b8a6;
+    color: #0f1f24;
+  }
+</style>
+
+<div class="page-bg"></div>
+
+<!-- SECTION 1: WELCOME & NAVIGATION -->
+<section class="hero-section">
+  <div class="container text-center" data-aos="fade-up">
+    <img
+      src="{% static 'images/logo.jpg' %}"
+      width="120"
+      alt="Logo"
+      class="mb-4" />
+    <h1 class="display-2 fw-bold mb-3">Welcome to BookInn</h1>
+    <p class="lead mb-5 text-white-50 fs-4">
+      Experience premium comfort in the heart of the city.
+    </p>
+
+    <!-- CENTERED NAVIGATION BUTTONS -->
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{% url 'home' %}" class="btn btn-landing btn-teal"> Explore </a>
+      {% if not user.is_authenticated %}
+      <a href="{% url 'login' %}" class="btn btn-landing btn-outline-custom">
+        Login
+      </a>
+      <a href="{% url 'register' %}" class="btn btn-landing btn-outline-custom">
+        Sign Up
+      </a>
+      {% else %}
+      <a href="{% url 'home' %}" class="btn btn-landing btn-outline-custom">
+        Dashboard
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: ROOM INSIGHTS -->
+<section id="rooms">
+  <div class="container">
+    <h2 class="text-center mb-5 display-4 fw-bold" data-aos="fade-up">
+      Explore Our Accomodations
+    </h2>
+    <div class="row g-4 text-center">
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+        <div class="info-card">
+          <i class="bi bi-gem text-teal fs-1"></i>
+          <h3 class="mt-3">Deluxe</h3>
+          <p class="text-white-50">
+            High-end comfort with panoramic city views and premium amenities.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+        <div class="info-card">
+          <i class="bi bi-house-door text-teal fs-1"></i>
+          <h3 class="mt-3">Standard</h3>
+          <p class="text-white-50">
+            Perfect for short stays, offering essential comfort at an affordable
+            rate.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+        <div class="info-card">
+          <i class="bi bi-people text-teal fs-1"></i>
+          <h3 class="mt-3">Family</h3>
+          <p class="text-white-50">
+            Spacious suites designed for family stays with extra room and cozy
+            shared areas.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+        <div class="info-card">
+          <i class="bi bi-stars text-teal fs-1"></i>
+          <h3 class="mt-3">Suite</h3>
+          <p class="text-white-50">
+            The ultimate luxury experience with separate living areas and VIP
+            service.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: QUOTES -->
+<section class="bg-black bg-opacity-25">
+  <div class="container text-center" data-aos="zoom-in-up">
+    <i class="bi bi-quote text-teal display-1"></i>
+    <h2 class="fst-italic fw-light px-md-5">
+      "Where every stay feels like the perfect chapter in your journey."
+    </h2>
+    <p class="mt-4 text-teal fw-bold">— BookInn Management</p>
+  </div>
+</section>
+
+<!-- SECTION 4: CONTACT & INFO -->
+<section class="contact-section">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-5" data-aos="fade-right">
+        <div class="info-card">
+          <h2 class="fw-bold mb-4">Contact Information</h2>
+          <p>
+            <i class="bi bi-geo-alt-fill text-teal me-3"></i> Cagayan de Oro
+            City, Philippines
+          </p>
+          <p>
+            <i class="bi bi-telephone-fill text-teal me-3"></i> +63 912 345 6789
+          </p>
+          <p>
+            <i class="bi bi-envelope-paper-fill text-teal me-3"></i>
+            support@bookinn.com
+          </p>
+        </div>
+      </div>
+      <div class="col-md-5" data-aos="fade-left">
+        <div class="info-card">
+          <h2 class="fw-bold mb-4">Office Hours</h2>
+          <p class="d-flex justify-content-between">
+            <span>Mon - Fri:</span>
+            <span class="text-teal fw-bold">8:00 AM - 6:00 PM</span>
+          </p>
+          <p class="d-flex justify-content-between">
+            <span>Sat - Sun:</span>
+            <span class="text-teal fw-bold">9:00 AM - 4:00 PM</span>
+          </p>
+          <hr class="border-secondary opacity-25 my-4" />
+          <div class="social-icons-row">
+            <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="social-link"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="social-link"><i class="bi bi-twitter-x"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AOS JavaScript -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 1000, once: false, mirror: true });
+</script>
+{% endblock %}

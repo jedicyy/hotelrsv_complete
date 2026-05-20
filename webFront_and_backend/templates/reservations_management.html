@@ -1,0 +1,336 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+<style>
+  body {
+    background-color: #f4f6fb;
+    font-family: "Inter", sans-serif;
+  }
+  .page-header {
+    color: #1f2937;
+  }
+  .dashboard-card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.12);
+  }
+  .stats-card {
+    border: none;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 18px 35px rgba(15, 23, 42, 0.06);
+  }
+  .stats-card .card-body {
+    padding: 1.5rem;
+  }
+  .stats-value {
+    font-size: 2rem;
+    color: #111827;
+    font-weight: 700;
+  }
+  .stats-label {
+    color: #6b7280;
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .search-input {
+    border-radius: 999px;
+    padding-left: 3rem;
+    min-height: 54px;
+  }
+  .search-wrapper {
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 1.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 1.05rem;
+  }
+  .table-card {
+    border: none;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.09);
+  }
+  .table-card thead {
+    background: #f8fafc;
+  }
+  .table-card th,
+  .table-card td {
+    border: none;
+    vertical-align: middle;
+  }
+  .table-card tbody tr:hover {
+    background: #f8fafd;
+  }
+  .status-pill {
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .status-pending {
+    background: #fef3c7;
+    color: #a16207;
+  }
+  .status-confirmed {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .status-checkedin {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .status-checkedout {
+    background: #e2e8f0;
+    color: #475569;
+  }
+  .status-cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+  .status-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+  .action-btns .btn {
+    border-radius: 12px;
+  }
+  .badge-light-custom {
+    background: #eef2ff;
+    color: #4338ca;
+  }
+</style>
+
+<div class="container-fluid p-5">
+  <div class="row align-items-center mb-4">
+    <div class="col-md-8">
+      <h2 class="fw-bold page-header mb-2">Reservations Management</h2>
+      <p class="text-muted mb-0">
+        A clean overview of all bookings, reservation status, and key actions
+        for admin control.
+      </p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+      <a
+        href="{% url 'admin_dashboard' %}"
+        class="btn btn-outline-secondary btn-lg"
+        >← Back to Dashboard</a
+      >
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stats-card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="stats-value">{{ reservations|length }}</div>
+              <div class="stats-label">Current reservations</div>
+            </div>
+            <span class="badge badge-light-custom">Live</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stats-card h-100">
+        <div class="card-body">
+          <div class="stats-value">{{ request.GET.status|default:"All" }}</div>
+          <div class="stats-label">Filter status</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stats-card h-100">
+        <div class="card-body">
+          {% if reservations %}
+          <div class="stats-value">
+            {{ reservations.0.check_in|date:"M d" }}
+          </div>
+          {% else %}
+          <div class="stats-value">—</div>
+          {% endif %}
+          <div class="stats-label">Next check-in</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card stats-card h-100">
+        <div class="card-body">
+          <div class="stats-value">Winter</div>
+          <div class="stats-label">Booking season</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card p-4 mb-4">
+    <div class="row g-3 align-items-center mb-4">
+      <div class="col-lg-6">
+        <div class="search-wrapper">
+          <span class="search-icon">🔎</span>
+          <input
+            type="search"
+            class="form-control search-input"
+            placeholder="Search by booking ID, guest name, or room" />
+        </div>
+      </div>
+      <div class="col-lg-6 text-lg-end">
+        <div class="btn-group" role="group">
+          <a
+            href="?status="
+            class="btn btn-outline-primary{% if not request.GET.status %} active{% endif %}"
+            >All</a
+          >
+          <a
+            href="?status=Pending"
+            class="btn btn-outline-primary{% if request.GET.status == 'Pending' %} active{% endif %}"
+            >Pending</a
+          >
+          <a
+            href="?status=Confirmed"
+            class="btn btn-outline-primary{% if request.GET.status == 'Confirmed' %} active{% endif %}"
+            >Confirmed</a
+          >
+          <a
+            href="?status=Cancelled"
+            class="btn btn-outline-primary{% if request.GET.status == 'Cancelled' %} active{% endif %}"
+            >Cancelled</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Booking</th>
+            <th>Guest</th>
+            <th>Room</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Payment</th>
+            <th>Receipt</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for res in reservations %}
+          <tr>
+            <td>
+              <strong>#{{ res.booking_id }}</strong><br /><small
+                class="text-muted"
+                >Ref: {{ res.payment_reference|default:'—' }}</small
+              >
+            </td>
+            <td>
+              {{ res.guest_name }}<br /><small class="text-muted"
+                >{{ res.contact }}</small
+              >
+            </td>
+            <td>
+              {{ res.room.name }}<br /><small class="text-muted"
+                >{{ res.room.room_type }}</small
+              >
+            </td>
+            <td>{{ res.check_in|date:"M d, Y" }}</td>
+            <td>{{ res.check_out|date:"M d, Y" }}</td>
+            <td>
+              <span class="badge bg-info text-dark"
+                >{{ res.payment_method }}</span
+              ><br />
+              <small class="text-muted">{{ res.payment_status }}</small>
+            </td>
+            <td>
+              {% if res.receipt_screenshot %}
+              <a
+                href="{{ res.receipt_screenshot.url }}"
+                target="_blank"
+                class="btn btn-sm btn-outline-primary"
+                >View Receipt</a
+              >
+              {% elif res.payment_status == 'Paid' %}
+              <small class="text-warning">Paid — no receipt uploaded</small>
+              {% else %}
+              <small class="text-muted">No receipt</small>
+              {% endif %}
+            </td>
+            <td>
+              {% if res.status == 'Pending' %}
+              <span class="status-pill status-pending">Pending</span>
+              {% elif res.status == 'Confirmed' %}
+              <span class="status-pill status-confirmed">Confirmed</span>
+              {% elif res.status == 'Checked In' %}
+              <span class="status-pill status-checkedin">Checked In</span>
+              {% elif res.status == 'Checked Out' %}
+              <span class="status-pill status-checkedout">Checked Out</span>
+              {% elif res.status == 'Cancelled' %}
+              <span class="status-pill status-cancelled">Cancelled</span>
+              {% else %}
+              <span class="status-pill status-danger">{{ res.status }}</span>
+              {% endif %}
+            </td>
+            <td class="text-end action-btns">
+              <div class="btn-group btn-group-sm" role="group">
+                {% if res.payment_status == 'Under Review' %}
+                <a
+                  href="{% url 'update_reservation_status' res.id 'approve_payment' %}"
+                  class="btn btn-success"
+                  >✓</a
+                >
+                {% endif %} {% if res.status == 'Confirmed' %}
+                <a
+                  href="{% url 'update_reservation_status' res.id 'check_in' %}"
+                  class="btn btn-info"
+                  >⊳</a
+                >
+                {% endif %} {% if res.status == 'Checked In' %}
+                <a
+                  href="{% url 'update_reservation_status' res.id 'check_out' %}"
+                  class="btn btn-warning"
+                  >⊲</a
+                >
+                {% endif %}
+                {% if res.status == 'Cancellation Pending' %}
+                <a
+                  href="{% url 'update_reservation_status' res.id 'approve_cancellation' %}"
+                  class="btn btn-primary"
+                  >✔</a
+                >
+                {% endif %}
+                {% if res.status == 'Pending' or res.status == 'Confirmed' %}
+                <a
+                  href="{% url 'update_reservation_status' res.id 'cancel' %}"
+                  class="btn btn-danger"
+                  onclick="return confirm('Cancel this reservation?');"
+                  >✕</a
+                >
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-muted py-5">
+              No reservations found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

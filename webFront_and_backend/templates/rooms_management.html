@@ -1,0 +1,321 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+<style>
+  body {
+    background-color: #f4f6fb;
+    font-family: "Inter", sans-serif;
+  }
+  .page-title {
+    color: #111827;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 18px 35px rgba(15, 23, 42, 0.08);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.12);
+  }
+  .btn-new {
+    background-color: #2d4a3e;
+    color: white;
+    transition: all 0.2s ease;
+  }
+  .btn-new:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(45, 74, 62, 0.18);
+  }
+  .room-card {
+    border-radius: 18px;
+    border: none;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .room-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.12);
+  }
+  .room-card .room-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    min-height: 180px;
+    background-color: #f3f4f6;
+  }
+  .room-card .room-body {
+    padding: 1.25rem 1.5rem;
+  }
+  .room-card .room-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .room-card .room-type {
+    color: #6b7280;
+    font-size: 0.95rem;
+    margin-bottom: 0.8rem;
+  }
+  .room-card .room-features {
+    color: #4b5563;
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+    min-height: 42px;
+  }
+  .room-card .room-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .room-status-available {
+    background: #d1fae5;
+    color: #166534;
+  }
+  .room-status-occupied {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .room-status-other {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .room-card .room-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 100%;
+    padding: 1.25rem 1.5rem;
+    text-align: right;
+  }
+  .room-card .room-price {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .room-card .room-per-night {
+    color: #6b7280;
+    font-size: 0.95rem;
+  }
+  .room-card .btn-delete {
+    border-radius: 999px;
+    padding: 0.65rem 1rem;
+  }
+  .room-card .room-meta {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+  .room-meta-item {
+    color: #6b7280;
+    font-size: 0.85rem;
+    background: #f8fafc;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+  }
+</style>
+
+<div class="container-fluid p-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Room Listings</h2>
+    <div class="gap-2 d-flex">
+      <button
+        class="btn btn-new"
+        data-bs-toggle="modal"
+        data-bs-target="#addRoomModal">
+        + Add New Room
+      </button>
+      <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary"
+        >← Back to Dashboard</a
+      >
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card p-4 text-center shadow-sm">
+        <h4 class="text-muted small">Total Rooms</h4>
+        <h2 class="fw-bold">{{ total_rooms }}</h2>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card p-4 text-center shadow-sm">
+        <h4 class="text-muted small">Available</h4>
+        <h2 class="fw-bold text-success">{{ available_count }}</h2>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card p-4 text-center shadow-sm">
+        <h4 class="text-muted small">Occupied</h4>
+        <h2 class="fw-bold text-danger">{{ occupied_count }}</h2>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card p-4 text-center shadow-sm">
+        <h4 class="text-muted small">Room Types</h4>
+        <h2 class="fw-bold">{{ room_types_count|default:'—' }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rooms Grid -->
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="list-group">
+        {% for room in rooms %}
+        <div class="list-group-item p-0 border-0 room-card overflow-hidden">
+          <div class="row g-0 align-items-center">
+            <div class="col-lg-4">
+              {% if room.image %}
+              <img
+                src="{{ room.image.url }}"
+                alt="{{ room.name }}"
+                class="room-image w-100" />
+              {% else %}
+              <div
+                class="room-image d-flex align-items-center justify-content-center">
+                <span class="text-muted">No Image</span>
+              </div>
+              {% endif %}
+            </div>
+            <div class="col-lg-5">
+              <div class="room-body">
+                <div
+                  class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <div class="room-title">{{ room.name }}</div>
+                    <div class="room-type">{{ room.room_type }}</div>
+                  </div>
+                  <div>
+                    <span
+                      class="room-status {% if room.status == 'Available' %}room-status-available{% elif room.status == 'Occupied' %}room-status-occupied{% else %}room-status-other{% endif %}"
+                      >{{ room.status }}</span
+                    >
+                  </div>
+                </div>
+                <div class="room-features">
+                  {{ room.features|default:'No description available.' }}
+                </div>
+                <div class="room-meta">
+                  <span class="room-meta-item">₱{{ room.price }}/night</span>
+                  <span class="room-meta-item">{{ room.room_type }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="room-actions">
+                <div>
+                  <div class="room-price">₱{{ room.price }}</div>
+                  <div class="room-per-night">per night</div>
+                </div>
+                <a
+                  href="/admin/myapp/room/{{ room.id }}/delete/"
+                  class="btn btn-danger btn-delete mt-3"
+                  onclick="return confirm('Delete this room?');"
+                  >Delete</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="alert alert-info text-center py-5">
+            <h5>No rooms found</h5>
+            <p class="text-muted mb-0">
+              Click "Add New Room" to create your first listing.
+            </p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Room Modal -->
+<div class="modal fade" id="addRoomModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add New Room</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"></button>
+      </div>
+      <form
+        method="POST"
+        action="{% url 'add_room' %}"
+        enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Room Name/Number</label>
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              placeholder="e.g. Room 101"
+              required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Room Type</label>
+            <select name="room_type" class="form-control" required>
+              <option value="">Select Type</option>
+              <option value="Standard">Standard</option>
+              <option value="Deluxe">Deluxe</option>
+              <option value="Suite">Suite</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Price per Night (₱)</label>
+            <input
+              type="number"
+              name="price"
+              class="form-control"
+              placeholder="0.00"
+              required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Features/Description</label>
+            <textarea
+              name="features"
+              class="form-control"
+              rows="3"
+              placeholder="List room features..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Room Image</label>
+            <input
+              type="file"
+              name="image"
+              class="form-control"
+              accept="image/*" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary">Add Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

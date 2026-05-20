@@ -1,0 +1,180 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+<style>
+  body {
+    background-color: #f4f6fb;
+    font-family: "Inter", sans-serif;
+  }
+  .page-header {
+    color: #1f2937;
+  }
+  .stats-card {
+    border-radius: 14px;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
+  }
+  .card {
+    border-radius: 14px;
+  }
+  .guest-row {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .guest-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+  .status-pill {
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .status-active {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .status-inactive {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .status-staff {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .filter-tabs .btn {
+    border-radius: 999px;
+  }
+  .search-input {
+    border-radius: 999px;
+    padding-left: 2.5rem;
+  }
+  .search-wrapper {
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+  }
+  .table-light th {
+    border: none;
+  }
+</style>
+
+<div class="container-fluid p-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold page-header mb-1">Guest List</h2>
+      <small class="text-muted">All guests and recent booking activity</small>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary"
+      >← Back to Dashboard</a
+    >
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card p-3 stats-card text-center">
+        <div class="text-muted small">Total Guests</div>
+        <div class="fw-bold fs-4">{{ total_guests }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card p-3 stats-card text-center">
+        <div class="text-muted small">Active Bookings</div>
+        <div class="fw-bold fs-4 text-info">{{ active_bookings }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card p-3 stats-card text-center">
+        <div class="text-muted small">Completed Stays</div>
+        <div class="fw-bold fs-4 text-success">{{ completed_stays }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card p-3 stats-card text-center">
+        <div class="text-muted small">Staff Members</div>
+        <div class="fw-bold fs-4 text-warning">{{ staff_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 mb-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <div class="search-wrapper">
+          <span class="search-icon">🔎</span>
+          <form method="GET" class="d-flex">
+            <input
+              type="text"
+              name="search"
+              class="form-control search-input"
+              placeholder="Search guest, email, or username"
+              value="{{ request.GET.search }}" />
+            <button class="btn btn-primary ms-2">Search</button>
+            {% if request.GET.search %}
+            <a href="?search=" class="btn btn-secondary ms-2">Clear</a>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <!-- filter tabs removed per request -->
+      </div>
+    </div>
+  </div>
+
+  <div class="list-group">
+    {% for guest in guests %}
+    <div class="list-group-item mb-3 guest-row shadow-sm">
+      <div class="row align-items-center g-0">
+        <div class="col-2 col-sm-1 text-center">
+          {% if guest.profile_image %}
+          <img
+            src="{{ guest.profile_image.url }}"
+            class="guest-avatar"
+            alt="{{ guest.username }}" />
+          {% else %}
+          <div
+            class="guest-avatar bg-light d-flex align-items-center justify-content-center text-muted">
+            {{ guest.username|slice:":1"|upper }}
+          </div>
+          {% endif %}
+        </div>
+        <div class="col-6 col-sm-5 px-3">
+          <div class="fw-bold">
+            {{ guest.get_full_name|default:guest.username }}
+          </div>
+          <div class="text-muted small">{{ guest.email }}</div>
+        </div>
+        <div class="col-4 col-sm-2 text-muted small">
+          {{ guest.date_joined|date:"M d, Y" }}
+        </div>
+        <div class="col-6 col-sm-2">
+          <div class="text-center">
+            <span class="badge bg-info">{{ guest.reservations_count }}</span>
+          </div>
+        </div>
+        <div class="col-6 col-sm-2 text-end">
+          {% if guest.is_active %}
+          <span class="status-pill status-active">Active</span>
+          {% else %}
+          <span class="status-pill status-inactive">Inactive</span>
+          {% endif %} {% if guest.is_staff %}
+          <div class="mt-2">
+            <span class="status-pill status-staff">Staff</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info text-center py-4">No guests found.</div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
